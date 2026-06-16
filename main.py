@@ -5,8 +5,12 @@ import pyperclip
 from pypinyin import lazy_pinyin
 
 pyautogui.PAUSE = 0
+pyautogui.FAILSAFE = True
 
-def split_by_length(text, max_len=60):
+MAX_LEN = 120
+CHUNK_DELAY = 0.005
+
+def split_by_length(text, max_len=MAX_LEN):
     chunks = []
     buf = ""
 
@@ -26,10 +30,8 @@ def to_pinyin(text):
     result = []
 
     for char in text:
-        if '\u4e00' <= char <= '\u9fff':
+        if "\u4e00" <= char <= "\u9fff":
             result.append(lazy_pinyin(char)[0])
-        elif char == "\n":
-            result.append("\n")
         else:
             result.append(char)
 
@@ -49,9 +51,11 @@ def fast_type_chinese(text):
     print("请在 3 秒内点击目标输入框，并确认当前是中文拼音输入法...")
     time.sleep(3)
 
-    chunks = split_by_length(text, max_len=60)
+    chunks = split_by_length(text)
 
-    for chunk in chunks:
+    print(f"共 {len(text)} 个字符，分成 {len(chunks)} 段输入。")
+
+    for index, chunk in enumerate(chunks, start=1):
         if chunk == "\n":
             pyautogui.press("enter")
             continue
@@ -61,7 +65,10 @@ def fast_type_chinese(text):
         pyautogui.write(pinyin, interval=0)
         pyautogui.press("space")
 
-        time.sleep(0.02)
+        time.sleep(CHUNK_DELAY)
+
+        if index % 20 == 0:
+            print(f"已输入 {index}/{len(chunks)} 段")
 
     print("输入完成！")
 
