@@ -6,11 +6,12 @@ authors = [
     {name = "Your Name",email = "you@example.com"}
 ]
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.10,<4"
 dependencies = [
     "pyautogui (>=0.9.54,<0.10.0)",
     "pyperclip (>=1.11.0,<2.0.0)",
-    "pyobjc-framework-quartz (>=12.2,<13.0)"
+    "pyobjc-framework-quartz (>=12.2,<13.0)",
+    "pypinyin (>=0.55.0,<0.56.0)"
 ]
 
 [tool.poetry]
