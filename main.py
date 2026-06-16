@@ -6,27 +6,21 @@ from pypinyin import lazy_pinyin
 
 pyautogui.PAUSE = 0
 
-def split_text(text):
-    # 按句号、问号、感叹号、分号、换行切分
-    parts = re.split(r'([。！？；\n])', text)
-
-    sentences = []
+def split_by_length(text, max_len=60):
+    chunks = []
     buf = ""
 
-    for part in parts:
-        if not part:
-            continue
+    for char in text:
+        buf += char
 
-        buf += part
-
-        if part in "。！？；\n":
-            sentences.append(buf)
+        if len(buf) >= max_len or char in "。！？；\n":
+            chunks.append(buf)
             buf = ""
 
     if buf:
-        sentences.append(buf)
+        chunks.append(buf)
 
-    return sentences
+    return chunks
 
 def to_pinyin(text):
     result = []
@@ -39,25 +33,35 @@ def to_pinyin(text):
         else:
             result.append(char)
 
-    return " ".join(result)
+    output = ""
+
+    for item in result:
+        if re.fullmatch(r"[a-z]+", item):
+            if output and output[-1].isalnum():
+                output += " "
+            output += item
+        else:
+            output += item
+
+    return output
 
 def fast_type_chinese(text):
     print("请在 3 秒内点击目标输入框，并确认当前是中文拼音输入法...")
     time.sleep(3)
 
-    sentences = split_text(text)
+    chunks = split_by_length(text, max_len=60)
 
-    for sentence in sentences:
-        if sentence == "\n":
+    for chunk in chunks:
+        if chunk == "\n":
             pyautogui.press("enter")
             continue
 
-        pinyin = to_pinyin(sentence)
+        pinyin = to_pinyin(chunk)
 
         pyautogui.write(pinyin, interval=0)
         pyautogui.press("space")
 
-        time.sleep(0.03)
+        time.sleep(0.02)
 
     print("输入完成！")
 
