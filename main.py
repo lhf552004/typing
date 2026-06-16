@@ -1,23 +1,23 @@
 import pyautogui
 import time
 import pyperclip
-import random
 
-def stable_fast_typing(text):
-    print("请在 4 秒内点击到作家助手编辑框...")
-    time.sleep(4)
+def fast_typing(text):
+    print("请在 3 秒内把鼠标点击到作家助手的编辑框里（让光标闪烁）...")
+    time.sleep(3)
     
-    print(f"开始稳定输入 {len(text)} 个字符...")
+    print(f"开始极速输入 {len(text)} 个字符...")
     
-    for char in text:
-        pyautogui.write(char, interval=0.008)   # 关键：调到 0.008~0.015
-        
-        # 每50个字符稍微停顿一下，避免输入法和 App 卡死
-        if random.random() < 0.02:  
-            time.sleep(0.1)
+    # 极速模式：几乎无延迟
+    pyautogui.write(text, interval=0.001)   # 0.001 是非常快的速度
     
     print("输入完成！")
 
 if __name__ == "__main__":
-    text = pyperclip.paste()
-    stable_fast_typing(text)
+    text = pyperclip.paste().strip()
+    
+    if not text:
+        print("剪贴板为空！先复制内容再运行。")
+    else:
+        print("极速模式启动...")
+        fast_typing(text)
