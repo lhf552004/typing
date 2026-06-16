@@ -9,7 +9,8 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "pyautogui (>=0.9.54,<0.10.0)",
-    "pyperclip (>=1.11.0,<2.0.0)"
+    "pyperclip (>=1.11.0,<2.0.0)",
+    "pyobjc-framework-quartz (>=12.2,<13.0)"
 ]
 
 [tool.poetry]
