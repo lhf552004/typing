@@ -1,27 +1,25 @@
 import time
+import re
 import pyautogui
 import pyperclip
 from pypinyin import lazy_pinyin
 
-def to_pinyin_sentence(sentence):
-    result = []
+pyautogui.PAUSE = 0
 
-    for char in sentence:
-        if '\u4e00' <= char <= '\u9fff':
-            result.append(lazy_pinyin(char)[0])
-            result.append(" ")
-        else:
-            result.append(char)
+def split_text(text):
+    # 按句号、问号、感叹号、分号、换行切分
+    parts = re.split(r'([。！？；\n])', text)
 
-    return "".join(result)
-
-def split_sentences(text):
     sentences = []
     buf = ""
 
-    for char in text:
-        buf += char
-        if char in "。！？；\n":
+    for part in parts:
+        if not part:
+            continue
+
+        buf += part
+
+        if part in "。！？；\n":
             sentences.append(buf)
             buf = ""
 
@@ -30,27 +28,36 @@ def split_sentences(text):
 
     return sentences
 
-def type_chinese_like_human(text):
-    print("请在 3 秒内点击目标输入框，并切换到中文拼音输入法...")
+def to_pinyin(text):
+    result = []
+
+    for char in text:
+        if '\u4e00' <= char <= '\u9fff':
+            result.append(lazy_pinyin(char)[0])
+        elif char == "\n":
+            result.append("\n")
+        else:
+            result.append(char)
+
+    return " ".join(result)
+
+def fast_type_chinese(text):
+    print("请在 3 秒内点击目标输入框，并确认当前是中文拼音输入法...")
     time.sleep(3)
 
-    sentences = split_sentences(text)
+    sentences = split_text(text)
 
     for sentence in sentences:
         if sentence == "\n":
             pyautogui.press("enter")
             continue
 
-        pinyin = to_pinyin_sentence(sentence)
+        pinyin = to_pinyin(sentence)
 
-        for char in pinyin:
-            if char == "\n":
-                pyautogui.press("enter")
-            else:
-                pyautogui.write(char, interval=0.01)
-
+        pyautogui.write(pinyin, interval=0)
         pyautogui.press("space")
-        time.sleep(0.1)
+
+        time.sleep(0.03)
 
     print("输入完成！")
 
@@ -60,4 +67,4 @@ if __name__ == "__main__":
     if not text.strip():
         print("剪贴板为空！")
     else:
-        type_chinese_like_human(text)
+        fast_type_chinese(text)
