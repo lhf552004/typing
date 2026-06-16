@@ -3,13 +3,14 @@ import time
 import pyperclip
 
 def fast_typing(text):
-    print("请在 3 秒内把鼠标点击到作家助手的编辑框里（让光标闪烁）...")
+    print("请在 3 秒内把鼠标点击到编辑框里（让光标闪烁）...")
     time.sleep(3)
     
-    print(f"开始极速输入 {len(text)} 个字符...")
-    
-    # 极速模式：几乎无延迟
-    pyautogui.write(text, interval=0.001)   # 0.001 是非常快的速度
+    chunk_size = 300
+    for i in range(0, len(text), chunk_size):
+        chunk = text[i:i+chunk_size]
+        pyautogui.write(chunk, interval=0.001)
+        time.sleep(0.1)   # 每段之间小停顿，避免App卡
     
     print("输入完成！")
 
