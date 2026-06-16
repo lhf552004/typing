@@ -3,37 +3,54 @@ import pyautogui
 import pyperclip
 from pypinyin import lazy_pinyin
 
-def chinese_to_pinyin_text(text):
+def to_pinyin_sentence(sentence):
     result = []
 
-    for char in text:
-        # 中文字符
+    for char in sentence:
         if '\u4e00' <= char <= '\u9fff':
             result.append(lazy_pinyin(char)[0])
             result.append(" ")
-        # 换行保留
-        elif char == "\n":
-            result.append("\n")
-        # 英文、数字、标点直接保留
         else:
             result.append(char)
 
     return "".join(result)
 
-def type_like_human(text):
-    print("请在 3 秒内点击到目标输入框，并确认当前输入法是中文拼音输入法...")
+def split_sentences(text):
+    sentences = []
+    buf = ""
+
+    for char in text:
+        buf += char
+        if char in "。！？；\n":
+            sentences.append(buf)
+            buf = ""
+
+    if buf:
+        sentences.append(buf)
+
+    return sentences
+
+def type_chinese_like_human(text):
+    print("请在 3 秒内点击目标输入框，并切换到中文拼音输入法...")
     time.sleep(3)
 
-    pinyin_text = chinese_to_pinyin_text(text)
+    sentences = split_sentences(text)
 
-    for char in pinyin_text:
-        if char == "\n":
+    for sentence in sentences:
+        if sentence == "\n":
             pyautogui.press("enter")
-        else:
-            pyautogui.write(char, interval=0.01)
+            continue
 
-    # 最后按一次空格，让输入法上屏
-    pyautogui.press("space")
+        pinyin = to_pinyin_sentence(sentence)
+
+        for char in pinyin:
+            if char == "\n":
+                pyautogui.press("enter")
+            else:
+                pyautogui.write(char, interval=0.01)
+
+        pyautogui.press("space")
+        time.sleep(0.1)
 
     print("输入完成！")
 
@@ -41,6 +58,6 @@ if __name__ == "__main__":
     text = pyperclip.paste()
 
     if not text.strip():
-        print("剪贴板为空！先复制内容再运行。")
+        print("剪贴板为空！")
     else:
-        type_like_human(text)
+        type_chinese_like_human(text)
